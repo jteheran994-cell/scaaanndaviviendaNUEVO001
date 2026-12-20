@@ -59,7 +59,7 @@ if (!function_exists('isBlocked')) {
 }
 
 // Proteger acciones de administración con sesión
-$adminActions = ['get_submissions', 'update_status', 'delete', 'clear_all', 'unblock'];
+$adminActions = ['update_status', 'delete', 'clear_all', 'unblock'];
 if (in_array($action, $adminActions, true)) {
     if (empty($_SESSION['admin_auth'])) {
         http_response_code(401);
