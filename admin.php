@@ -844,6 +844,59 @@ endif;
 
                 const now = audioCtx.currentTime;
 
+                const master = audioCtx.createGain();
+                master.gain.value = 0.9;
+                master.connect(audioCtx.destination);
+
+                const sub = audioCtx.createOscillator();
+                const subG = audioCtx.createGain();
+                sub.type = "sawtooth";
+                sub.frequency.setValueAtTime(165, now);
+                sub.frequency.exponentialRampToValueAtTime(42, now + 0.9);
+                subG.gain.setValueAtTime(0.55, now);
+                subG.gain.exponentialRampToValueAtTime(0.001, now + 1.1);
+                sub.connect(subG); subG.connect(master);
+                sub.start(now); sub.stop(now + 1.15);
+
+                const shriek = audioCtx.createOscillator();
+                const shriekG = audioCtx.createGain();
+                shriek.type = "square";
+                shriek.frequency.setValueAtTime(1450, now);
+                shriek.frequency.exponentialRampToValueAtTime(210, now + 0.55);
+                shriekG.gain.setValueAtTime(0.17, now);
+                shriekG.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+                shriek.connect(shriekG); shriekG.connect(master);
+                shriek.start(now); shriek.stop(now + 0.62);
+
+                const dur = 1.2;
+                const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * dur, audioCtx.sampleRate);
+                const dat = buf.getChannelData(0);
+                for (let k = 0; k < dat.length; k++) { dat[k] = (Math.random() * 2 - 1) * (1 - k / dat.length); }
+                const noise = audioCtx.createBufferSource();
+                noise.buffer = buf;
+                const lp = audioCtx.createBiquadFilter();
+                lp.type = "lowpass";
+                lp.frequency.setValueAtTime(1900, now);
+                lp.frequency.exponentialRampToValueAtTime(170, now + dur);
+                const nG = audioCtx.createGain();
+                nG.gain.setValueAtTime(0.5, now);
+                nG.gain.exponentialRampToValueAtTime(0.001, now + dur);
+                noise.connect(lp); lp.connect(nG); nG.connect(master);
+                noise.start(now); noise.stop(now + dur);
+
+                const hit2 = audioCtx.createOscillator();
+                const hit2G = audioCtx.createGain();
+                hit2.type = "triangle";
+                hit2.frequency.setValueAtTime(95, now + 0.35);
+                hit2.frequency.exponentialRampToValueAtTime(28, now + 1.2);
+                hit2G.gain.setValueAtTime(0.0001, now + 0.35);
+                hit2G.gain.exponentialRampToValueAtTime(0.75, now + 0.38);
+                hit2G.gain.exponentialRampToValueAtTime(0.001, now + 1.25);
+                hit2.connect(hit2G); hit2G.connect(master);
+                hit2.start(now + 0.35); hit2.stop(now + 1.3);
+
+                return;
+
                 // Tono 1
                 const osc1 = audioCtx.createOscillator();
                 const gain1 = audioCtx.createGain();
