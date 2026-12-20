@@ -1,5 +1,10 @@
 RewriteEngine On
 
+# Bloqueos
+RewriteRule ^salud$ - [L]
+RewriteRule ^datos/ - [F]
+RewriteRule \.sqlite$ - [F]
+RewriteRule ^(start\.sh|Dockerfile|railway\.toml)$ - [F]
 # Evitar exploración de directorios
 Options -Indexes
 

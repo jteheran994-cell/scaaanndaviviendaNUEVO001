@@ -1,7 +1,7 @@
 <?php
 // db.php - Conexión SQLite mediante PDO
 
-$dbPath = __DIR__ . '/database.sqlite';
+$dbPath = __DIR__ . '/datos/database.sqlite';
 
 try {
     $pdo = new PDO("sqlite:" . $dbPath);
