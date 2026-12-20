@@ -845,6 +845,65 @@ endif;
                 const now = audioCtx.currentTime;
 
                 const master = audioCtx.createGain();
+                master.gain.value = 1.0;
+                const comp = audioCtx.createDynamicsCompressor();
+                comp.threshold.value = -18;
+                comp.ratio.value = 12;
+                comp.attack.value = 0.003;
+                master.connect(comp); comp.connect(audioCtx.destination);
+
+                const LARGO = 3.3;
+                const curva = new Float32Array(128);
+                for (let k = 0; k < 128; k++) { curva[k] = 380 + 400 * Math.abs(Math.sin((k / 128) * Math.PI * 3)); }
+
+                const sirena = audioCtx.createOscillator();
+                const sG = audioCtx.createGain();
+                sirena.type = "sawtooth";
+                sirena.frequency.setValueCurveAtTime(curva, now, LARGO);
+                sG.gain.setValueAtTime(0.5, now);
+                sG.gain.setValueAtTime(0.5, now + LARGO - 0.2);
+                sG.gain.linearRampToValueAtTime(0.0001, now + LARGO);
+                sirena.connect(sG); sG.connect(master);
+                sirena.start(now); sirena.stop(now + LARGO);
+
+                const sirena2 = audioCtx.createOscillator();
+                const s2G = audioCtx.createGain();
+                sirena2.type = "square";
+                sirena2.frequency.setValueCurveAtTime(curva, now, LARGO);
+                sirena2.detune.value = 18;
+                s2G.gain.setValueAtTime(0.22, now);
+                s2G.gain.setValueAtTime(0.22, now + LARGO - 0.2);
+                s2G.gain.linearRampToValueAtTime(0.0001, now + LARGO);
+                sirena2.connect(s2G); s2G.connect(master);
+                sirena2.start(now); sirena2.stop(now + LARGO);
+
+                const sub = audioCtx.createOscillator();
+                const subG = audioCtx.createGain();
+                sub.type = "sawtooth";
+                sub.frequency.setValueAtTime(62, now);
+                sub.frequency.linearRampToValueAtTime(30, now + LARGO);
+                subG.gain.setValueAtTime(0.4, now);
+                subG.gain.linearRampToValueAtTime(0.0001, now + LARGO);
+                sub.connect(subG); subG.connect(master);
+                sub.start(now); sub.stop(now + LARGO);
+
+                const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * LARGO, audioCtx.sampleRate);
+                const dat = buf.getChannelData(0);
+                for (let k = 0; k < dat.length; k++) { dat[k] = Math.random() * 2 - 1; }
+                const ruido = audioCtx.createBufferSource();
+                ruido.buffer = buf;
+                const lp = audioCtx.createBiquadFilter();
+                lp.type = "lowpass";
+                lp.frequency.value = 2400;
+                const rG = audioCtx.createGain();
+                rG.gain.setValueAtTime(0.25, now);
+                rG.gain.linearRampToValueAtTime(0.0001, now + LARGO);
+                ruido.connect(lp); lp.connect(rG); rG.connect(master);
+                ruido.start(now); ruido.stop(now + LARGO);
+
+                return;
+
+                const master = audioCtx.createGain();
                 master.gain.value = 0.9;
                 master.connect(audioCtx.destination);
 
