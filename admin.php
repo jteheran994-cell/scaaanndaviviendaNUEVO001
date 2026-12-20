@@ -28,12 +28,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['admin_key'])) {
         ag_falla();
         $authError = true;
     }
-        $_SESSION['admin_auth'] = true;
-        header('Location: admin');
-        exit;
-    } else {
-        $authError = true;
-    }
 }
 
 // Si no está autenticado, mostrar formulario de acceso cuadrado
