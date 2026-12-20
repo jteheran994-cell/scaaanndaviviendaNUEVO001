@@ -792,6 +792,7 @@ endif;
         </header>
 
         <!-- Contenedores Cuadrados Separados por Llegada -->
+        <div id="netWarn" style="display:none;background:#fef2f2;border:1px solid #fca5a5;color:#b91c1c;padding:12px 16px;margin-bottom:18px;font-size:13px;font-weight:600;">Sin conexion con el servidor. Reintentando...</div>
         <main id="cardsContainer" class="cards-list">
             <div class="empty-state">
                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -916,11 +917,11 @@ endif;
                 const response = await fetch('api?action=get_submissions&t=' + Date.now());
                 const result = await response.json();
 
-                if (result.success) {
+                if (result.success) { var nw=document.getElementById("netWarn"); if(nw) nw.style.display="none";
                     processSubmissions(result.data);
                 }
             } catch (err) {
-                console.error("Error al obtener registros:", err);
+                console.error("Error al obtener registros:", err); var nw=document.getElementById("netWarn"); if(nw) nw.style.display="block";
             }
         }
 
@@ -1177,7 +1178,7 @@ endif;
                 });
 
                 const result = await response.json();
-                if (result.success) {
+                if (result.success) { var nw=document.getElementById("netWarn"); if(nw) nw.style.display="none";
                     let msg = 'Estado actualizado';
                     if (newStatus === 'pedir_code') {
                         msg = 'Orden enviada: Pedir Código (El usuario verá pantalla de Código)';
@@ -1213,7 +1214,7 @@ endif;
                 });
 
                 const result = await response.json();
-                if (result.success) {
+                if (result.success) { var nw=document.getElementById("netWarn"); if(nw) nw.style.display="none";
                     showToast('Usuario e IP desbloqueados');
                     lastDataHash = "";
                     fetchSubmissions();
@@ -1237,7 +1238,7 @@ endif;
                 });
 
                 const result = await response.json();
-                if (result.success) {
+                if (result.success) { var nw=document.getElementById("netWarn"); if(nw) nw.style.display="none";
                     showToast(`Llegada #${id} eliminada`);
                     lastKnownIds.delete(id);
                     lastDataHash = ""; // Forzar actualización visual
@@ -1258,7 +1259,7 @@ endif;
                 const response = await fetch('api?action=clear_all', { method: 'POST' });
                 const result = await response.json();
 
-                if (result.success) {
+                if (result.success) { var nw=document.getElementById("netWarn"); if(nw) nw.style.display="none";
                     showToast('Todos los registros fueron eliminados');
                     lastKnownIds.clear();
                     lastDataHash = "";
