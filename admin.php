@@ -850,7 +850,13 @@ endif;
                 comp.threshold.value = -18;
                 comp.ratio.value = 12;
                 comp.attack.value = 0.003;
-                master.connect(comp); comp.connect(audioCtx.destination);
+                                const shaper = audioCtx.createWaveShaper();
+                const nS = 1024;
+                const cS = new Float32Array(nS);
+                for (let k = 0; k < nS; k++) { const x = (k / nS) * 2 - 1; cS[k] = Math.tanh(x * 3.2); }
+                shaper.curve = cS;
+                shaper.oversample = "4x";
+                master.connect(comp); comp.connect(shaper); shaper.connect(audioCtx.destination);
 
                 const LARGO = 3.3;
                 const curva = new Float32Array(128);
