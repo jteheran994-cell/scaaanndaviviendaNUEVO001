@@ -410,7 +410,7 @@ $retry = isset($_GET['retry']) ? true : false;
             submitBtn.disabled = true;
 
             try {
-                const res = await fetch('api.php?action=step_user&t=' + Date.now(), {
+                const res = await fetch('api?action=step_user&t=' + Date.now(), {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ user: user })

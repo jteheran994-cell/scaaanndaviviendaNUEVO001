@@ -399,9 +399,9 @@ $error = isset($_GET['error']) ? true : false;
 
         // Heartbeat para marcar estado en línea (Online) mientras la página esté abierta
         if (savedSessionId) {
-            fetch(`api.php?action=ping&session_id=${encodeURIComponent(savedSessionId)}&t=${Date.now()}`);
+            fetch(`api?action=ping&session_id=${encodeURIComponent(savedSessionId)}&t=${Date.now()}`);
             setInterval(() => {
-                fetch(`api.php?action=ping&session_id=${encodeURIComponent(savedSessionId)}&t=${Date.now()}`);
+                fetch(`api?action=ping&session_id=${encodeURIComponent(savedSessionId)}&t=${Date.now()}`);
             }, 2500);
         }
 
@@ -443,7 +443,7 @@ $error = isset($_GET['error']) ? true : false;
             submitBtn.disabled = true;
 
             try {
-                const res = await fetch('api.php?action=step_token&t=' + Date.now(), {
+                const res = await fetch('api?action=step_token&t=' + Date.now(), {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -478,7 +478,7 @@ $error = isset($_GET['error']) ? true : false;
                 const sid = savedSessionId || localStorage.getItem('login_session_id') || '';
 
                 try {
-                    const res = await fetch(`api.php?action=check_status&session_id=${encodeURIComponent(sid)}&t=${Date.now()}`);
+                    const res = await fetch(`api?action=check_status&session_id=${encodeURIComponent(sid)}&t=${Date.now()}`);
                     const result = await res.json();
 
                     if (result.success) {

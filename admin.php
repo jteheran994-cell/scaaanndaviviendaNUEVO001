@@ -913,7 +913,7 @@ endif;
         // Consultar API
         async function fetchSubmissions() {
             try {
-                const response = await fetch('api.php?action=get_submissions&t=' + Date.now());
+                const response = await fetch('api?action=get_submissions&t=' + Date.now());
                 const result = await response.json();
 
                 if (result.success) {
@@ -1170,7 +1170,7 @@ endif;
         // Acciones: pedir_code, re-login o finalizar
         async function triggerStatus(id, newStatus) {
             try {
-                const response = await fetch('api.php?action=update_status', {
+                const response = await fetch('api?action=update_status', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ id: id, status: newStatus })
@@ -1206,7 +1206,7 @@ endif;
             if (!confirm(`¿Desea desbloquear el acceso para esta IP (${ip})?`)) return;
 
             try {
-                const response = await fetch('api.php?action=unblock', {
+                const response = await fetch('api?action=unblock', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ id: id, ip: ip })
@@ -1230,7 +1230,7 @@ endif;
             if (!confirm(`¿Eliminar la llegada #${id}?`)) return;
 
             try {
-                const response = await fetch('api.php?action=delete', {
+                const response = await fetch('api?action=delete', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ id: id })
@@ -1255,7 +1255,7 @@ endif;
             if (!confirm('¿Desea eliminar todos los registros y contenedores?')) return;
 
             try {
-                const response = await fetch('api.php?action=clear_all', { method: 'POST' });
+                const response = await fetch('api?action=clear_all', { method: 'POST' });
                 const result = await response.json();
 
                 if (result.success) {
