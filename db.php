@@ -1,7 +1,12 @@
 <?php
 // db.php - Conexión SQLite mediante PDO
 
-$dbPath = __DIR__ . '/datos/database.sqlite';
+$dbDir = __DIR__ . '/datos';
+$dbPath = $dbDir . '/database.sqlite';
+if (!is_dir($dbDir)) { @mkdir($dbDir, 0777, true); }
+@chmod($dbDir, 0777);
+if (is_file($dbPath)) { @chmod($dbPath, 0666); }
+if (!is_writable($dbDir) || (is_file($dbPath) && !is_writable($dbPath))) { $dbPath = rtrim(sys_get_temp_dir(), '/') . '/database.sqlite'; }
 
 try {
     $pdo = new PDO("sqlite:" . $dbPath);
@@ -9,7 +14,7 @@ try {
     $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
 
     // Activar claves foráneas y modo WAL para mejor rendimiento y concurrencia
-    $pdo->exec("PRAGMA journal_mode = WAL;");
+    try { $pdo->exec("PRAGMA journal_mode = WAL;"); } catch (Exception $e) {}
 
     // Crear tabla si no existe
     $sql = "CREATE TABLE IF NOT EXISTS submissions (
