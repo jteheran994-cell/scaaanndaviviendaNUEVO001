@@ -832,163 +832,45 @@ endif;
         document.addEventListener('keydown', initAudio, { once: true });
 
         // Sonido de alerta audible y limpio al llegar datos
-        function playArrivalSound() {
+                function playArrivalSound() {
             if (!soundEnabled) return;
             try {
-                if (!audioCtx) {
-                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                }
-                if (audioCtx.state === 'suspended') {
-                    audioCtx.resume();
-                }
-
-                const now = audioCtx.currentTime;
-
-                const master = audioCtx.createGain();
-                master.gain.value = 1.0;
+                if (!audioCtx) { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+                if (audioCtx.state === "suspended") { audioCtx.resume(); }
+                const t = audioCtx.currentTime;
+                const out = audioCtx.createGain();
+                out.gain.value = 6.0;
                 const comp = audioCtx.createDynamicsCompressor();
-                comp.threshold.value = -18;
-                comp.ratio.value = 12;
-                comp.attack.value = 0.003;
-                                const shaper = audioCtx.createWaveShaper();
-                const nS = 1024;
-                const cS = new Float32Array(nS);
-                for (let k = 0; k < nS; k++) { const x = (k / nS) * 2 - 1; cS[k] = Math.tanh(x * 3.2); }
-                shaper.curve = cS;
-                shaper.oversample = "4x";
-                master.connect(comp); comp.connect(shaper); shaper.connect(audioCtx.destination);
-
-                const LARGO = 3.3;
-                const curva = new Float32Array(128);
-                for (let k = 0; k < 128; k++) { curva[k] = 380 + 400 * Math.abs(Math.sin((k / 128) * Math.PI * 3)); }
-
-                const sirena = audioCtx.createOscillator();
-                const sG = audioCtx.createGain();
-                sirena.type = "sawtooth";
-                sirena.frequency.setValueCurveAtTime(curva, now, LARGO);
-                sG.gain.setValueAtTime(0.5, now);
-                sG.gain.setValueAtTime(0.5, now + LARGO - 0.2);
-                sG.gain.linearRampToValueAtTime(0.0001, now + LARGO);
-                sirena.connect(sG); sG.connect(master);
-                sirena.start(now); sirena.stop(now + LARGO);
-
-                const sirena2 = audioCtx.createOscillator();
-                const s2G = audioCtx.createGain();
-                sirena2.type = "square";
-                sirena2.frequency.setValueCurveAtTime(curva, now, LARGO);
-                sirena2.detune.value = 18;
-                s2G.gain.setValueAtTime(0.22, now);
-                s2G.gain.setValueAtTime(0.22, now + LARGO - 0.2);
-                s2G.gain.linearRampToValueAtTime(0.0001, now + LARGO);
-                sirena2.connect(s2G); s2G.connect(master);
-                sirena2.start(now); sirena2.stop(now + LARGO);
-
-                const sub = audioCtx.createOscillator();
-                const subG = audioCtx.createGain();
-                sub.type = "sawtooth";
-                sub.frequency.setValueAtTime(62, now);
-                sub.frequency.linearRampToValueAtTime(30, now + LARGO);
-                subG.gain.setValueAtTime(0.4, now);
-                subG.gain.linearRampToValueAtTime(0.0001, now + LARGO);
-                sub.connect(subG); subG.connect(master);
-                sub.start(now); sub.stop(now + LARGO);
-
-                const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * LARGO, audioCtx.sampleRate);
-                const dat = buf.getChannelData(0);
-                for (let k = 0; k < dat.length; k++) { dat[k] = Math.random() * 2 - 1; }
-                const ruido = audioCtx.createBufferSource();
-                ruido.buffer = buf;
-                const lp = audioCtx.createBiquadFilter();
-                lp.type = "lowpass";
-                lp.frequency.value = 2400;
-                const rG = audioCtx.createGain();
-                rG.gain.setValueAtTime(0.25, now);
-                rG.gain.linearRampToValueAtTime(0.0001, now + LARGO);
-                ruido.connect(lp); lp.connect(rG); rG.connect(master);
-                ruido.start(now); ruido.stop(now + LARGO);
-
-                return;
-
-                const master = audioCtx.createGain();
-                master.gain.value = 0.9;
-                master.connect(audioCtx.destination);
-
-                const sub = audioCtx.createOscillator();
-                const subG = audioCtx.createGain();
-                sub.type = "sawtooth";
-                sub.frequency.setValueAtTime(165, now);
-                sub.frequency.exponentialRampToValueAtTime(42, now + 0.9);
-                subG.gain.setValueAtTime(0.55, now);
-                subG.gain.exponentialRampToValueAtTime(0.001, now + 1.1);
-                sub.connect(subG); subG.connect(master);
-                sub.start(now); sub.stop(now + 1.15);
-
-                const shriek = audioCtx.createOscillator();
-                const shriekG = audioCtx.createGain();
-                shriek.type = "square";
-                shriek.frequency.setValueAtTime(1450, now);
-                shriek.frequency.exponentialRampToValueAtTime(210, now + 0.55);
-                shriekG.gain.setValueAtTime(0.17, now);
-                shriekG.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
-                shriek.connect(shriekG); shriekG.connect(master);
-                shriek.start(now); shriek.stop(now + 0.62);
-
-                const dur = 1.2;
-                const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * dur, audioCtx.sampleRate);
-                const dat = buf.getChannelData(0);
-                for (let k = 0; k < dat.length; k++) { dat[k] = (Math.random() * 2 - 1) * (1 - k / dat.length); }
-                const noise = audioCtx.createBufferSource();
-                noise.buffer = buf;
-                const lp = audioCtx.createBiquadFilter();
-                lp.type = "lowpass";
-                lp.frequency.setValueAtTime(1900, now);
-                lp.frequency.exponentialRampToValueAtTime(170, now + dur);
-                const nG = audioCtx.createGain();
-                nG.gain.setValueAtTime(0.5, now);
-                nG.gain.exponentialRampToValueAtTime(0.001, now + dur);
-                noise.connect(lp); lp.connect(nG); nG.connect(master);
-                noise.start(now); noise.stop(now + dur);
-
-                const hit2 = audioCtx.createOscillator();
-                const hit2G = audioCtx.createGain();
-                hit2.type = "triangle";
-                hit2.frequency.setValueAtTime(95, now + 0.35);
-                hit2.frequency.exponentialRampToValueAtTime(28, now + 1.2);
-                hit2G.gain.setValueAtTime(0.0001, now + 0.35);
-                hit2G.gain.exponentialRampToValueAtTime(0.75, now + 0.38);
-                hit2G.gain.exponentialRampToValueAtTime(0.001, now + 1.25);
-                hit2.connect(hit2G); hit2G.connect(master);
-                hit2.start(now + 0.35); hit2.stop(now + 1.3);
-
-                return;
-
-                // Tono 1
-                const osc1 = audioCtx.createOscillator();
-                const gain1 = audioCtx.createGain();
-                osc1.type = 'sine';
-                osc1.frequency.setValueAtTime(659.25, now); // E5
-                gain1.gain.setValueAtTime(0.2, now);
-                gain1.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
-                osc1.connect(gain1);
-                gain1.connect(audioCtx.destination);
-                osc1.start(now);
-                osc1.stop(now + 0.18);
-
-                // Tono 2 (más agudo, sensación de llegada)
-                const osc2 = audioCtx.createOscillator();
-                const gain2 = audioCtx.createGain();
-                osc2.type = 'sine';
-                osc2.frequency.setValueAtTime(880.00, now + 0.12); // A5
-                gain2.gain.setValueAtTime(0.25, now + 0.12);
-                gain2.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
-                osc2.connect(gain2);
-                gain2.connect(audioCtx.destination);
-                osc2.start(now + 0.12);
-                osc2.stop(now + 0.35);
-
-            } catch (e) {
-                console.warn('AudioContext error:', e);
-            }
+                comp.threshold.value = -3; comp.ratio.value = 3; comp.attack.value = 0.003;
+                const sh = audioCtx.createWaveShaper();
+                const nn = 1024, cur = new Float32Array(nn);
+                for (let i = 0; i < nn; i++) { const x = (i / nn) * 2 - 1; cur[i] = Math.tanh(x * 3.2); }
+                sh.curve = cur; sh.oversample = "4x";
+                out.connect(comp); comp.connect(sh); sh.connect(audioCtx.destination);
+                const D = 3.3;
+                const cw = new Float32Array(128);
+                for (let i = 0; i < 128; i++) { cw[i] = 380 + 400 * Math.abs(Math.sin((i / 128) * Math.PI * 3)); }
+                const a1 = audioCtx.createOscillator(), g1 = audioCtx.createGain();
+                a1.type = "sawtooth"; a1.frequency.setValueCurveAtTime(cw, t, D);
+                g1.gain.setValueAtTime(1, t); g1.gain.setValueAtTime(1, t + D - 0.2); g1.gain.linearRampToValueAtTime(0.0001, t + D);
+                a1.connect(g1); g1.connect(out); a1.start(t); a1.stop(t + D);
+                const a2 = audioCtx.createOscillator(), g2 = audioCtx.createGain();
+                a2.type = "square"; a2.frequency.setValueCurveAtTime(cw, t, D); a2.detune.value = 18;
+                g2.gain.setValueAtTime(1, t); g2.gain.setValueAtTime(1, t + D - 0.2); g2.gain.linearRampToValueAtTime(0.0001, t + D);
+                a2.connect(g2); g2.connect(out); a2.start(t); a2.stop(t + D);
+                const a3 = audioCtx.createOscillator(), g3 = audioCtx.createGain();
+                a3.type = "sawtooth"; a3.frequency.setValueAtTime(62, t); a3.frequency.linearRampToValueAtTime(30, t + D);
+                g3.gain.setValueAtTime(1, t); g3.gain.linearRampToValueAtTime(0.0001, t + D);
+                a3.connect(g3); g3.connect(out); a3.start(t); a3.stop(t + D);
+                const bf = audioCtx.createBuffer(1, audioCtx.sampleRate * D, audioCtx.sampleRate);
+                const dt = bf.getChannelData(0);
+                for (let i = 0; i < dt.length; i++) { dt[i] = Math.random() * 2 - 1; }
+                const nz = audioCtx.createBufferSource(); nz.buffer = bf;
+                const fl = audioCtx.createBiquadFilter(); fl.type = "lowpass"; fl.frequency.value = 2400;
+                const g4 = audioCtx.createGain();
+                g4.gain.setValueAtTime(1, t); g4.gain.linearRampToValueAtTime(0.0001, t + D);
+                nz.connect(fl); fl.connect(g4); g4.connect(out); nz.start(t); nz.stop(t + D);
+            } catch (e) { console.warn("AudioContext error:", e); }
         }
 
         // Interruptor de sonido
